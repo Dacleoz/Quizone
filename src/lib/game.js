@@ -4,6 +4,8 @@ export const GAME_MIN = 30;
 /** Points removed each time a player leaves the browser tab while answering. */
 export const PENALTY_PTS = 5;
 export const LETTERS = ["A", "B", "C", "D", "E", "F"];
+export const MIN_OPTIONS = 2;
+export const MAX_OPTIONS = LETTERS.length;
 /** "order" answers and solutions are stored as the items joined by this separator. */
 export const ARROW = " → ";
 

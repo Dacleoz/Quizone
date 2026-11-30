@@ -4,7 +4,8 @@ import { auth, db } from "../../lib/firebase.js";
 import { delegate } from "../../lib/render.js";
 import { loadLocal } from "../../lib/utils.js";
 import { tickClock } from "../shared/clock/clock.js";
-import { P, Q, finals, ended, running, playPhase, playKey, nameKey, answerOf } from "./state.js";
+import { winner } from "../shared/board/board.js";
+import { P, Q, ended, running, playPhase, playKey, nameKey, answerOf } from "./state.js";
 import { render, renderChrome, renderView } from "./view.js";
 import { actions, scheduleSave, submit, next, penalize } from "./actions.js";
 
@@ -44,7 +45,7 @@ function watchGame() {
 
 delegate({
   ...actions,
-  winner: () => import("./winner/winner.js").then((m) => m.default(finals()[0].name)),
+  winner,
   enterCode: (_, form) => {
     const code = form.elements.code.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (!code) return;

@@ -7,6 +7,5 @@ const labels = { running: "in corso", ended: "conclusa", waiting: "in attesa" };
 
 export default () => html(template, {
   ...H,
-  disabled: H.busy || !H.solutions?.length,
-  games: H.games.map((g) => ({ id: g.id, current: g.id === H.code, label: gameEnded(g) ? labels.ended : labels[g.status] || labels.waiting })),
+  games: H.games.map((g) => ({ id: g.id, current: g.id === H.code, quiz: g.quizTitle, label: gameEnded(g) ? labels.ended : labels[g.status] || labels.waiting })),
 });

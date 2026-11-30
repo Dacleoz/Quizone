@@ -1,0 +1,59 @@
+{{^draft}}<section class="card">{{#loading}}<p class="lead">Caricamento…</p>{{/loading}}{{^loading}}{{#notFound}}{{> emptyState}}{{/notFound}}{{/loading}}</section>{{/draft}}
+{{#draft}}
+<section class="card">
+  <div class="row"><h2>{{heading}}</h2><a class="btn ghost small" href="#questionari">Annulla</a></div>
+  <label class="field">Titolo del questionario<input class="text" data-edit="title" value="{{title}}" maxlength="80" placeholder="Es. Quiz di Natale"></label>
+</section>
+{{#questions}}
+<section class="card">
+  <div class="row">
+    <h3>Domanda {{n}}</h3>
+    <span class="btns">
+      <button type="button" class="btn ghost small" data-act="moveQ" data-i="{{i}}" data-d="-1" aria-label="Sposta su" {{#first}}disabled{{/first}}>↑</button>
+      <button type="button" class="btn ghost small" data-act="moveQ" data-i="{{i}}" data-d="1" aria-label="Sposta giù" {{#last}}disabled{{/last}}>↓</button>
+      <button type="button" class="btn ghost small" data-act="delQ" data-i="{{i}}">Elimina</button>
+    </span>
+  </div>
+  <div class="grid2">
+    <label class="field">Tipo<select class="text" data-edit="type" data-i="{{i}}">{{#types}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/types}}</select></label>
+    <label class="field">Punti<input class="text" type="number" min="0" step="1" data-edit="pts" data-i="{{i}}" value="{{q.pts}}"></label>
+  </div>
+  <label class="field">Testo della domanda<textarea class="text" rows="2" data-edit="text" data-i="{{i}}">{{q.text}}</textarea></label>
+  {{#isOpen}}
+  <label class="field">Risposte accettate<textarea class="text" rows="3" data-edit="groups" data-i="{{i}}" placeholder="italia, italy">{{groupsText}}</textarea>
+    <span class="lead small">Una riga per ogni elemento che la risposta deve contenere; sulla riga, le varianti accettate separate da virgola. Maiuscole e accenti non contano.</span></label>
+  <label class="field">Soluzione mostrata ai giocatori<input class="text" data-edit="solution" data-i="{{i}}" value="{{q.solution}}" placeholder="Se vuota: la prima variante di ogni riga"></label>
+  {{/isOpen}}
+  {{#isChoice}}
+  <div class="field">Opzioni · seleziona quella corretta
+    {{#options}}
+    <div class="optedit">
+      <input type="radio" name="correct-{{i}}" data-edit="correct" data-i="{{i}}" data-o="{{o}}" {{#checked}}checked{{/checked}} aria-label="Opzione {{letter}} corretta">
+      <b>{{letter}}</b>
+      <input class="text" data-edit="option" data-i="{{i}}" data-o="{{o}}" value="{{value}}" aria-label="Opzione {{letter}}">
+      <button type="button" class="btn ghost small" data-act="delOpt" data-i="{{i}}" data-o="{{o}}" aria-label="Rimuovi opzione {{letter}}" {{^canDel}}disabled{{/canDel}}>✕</button>
+    </div>
+    {{/options}}
+    <div><button type="button" class="btn ghost small" data-act="addOpt" data-i="{{i}}" {{^canAdd}}disabled{{/canAdd}}>+ Opzione</button></div>
+  </div>
+  {{/isChoice}}
+  {{#isOrder}}
+  <label class="field">Elementi nell'ordine giusto<textarea class="text" rows="4" data-edit="items" data-i="{{i}}" placeholder="Mercurio&#10;Venere&#10;Terra">{{itemsText}}</textarea>
+    <span class="lead small">Uno per riga. I giocatori li vedono mescolati e li riordinano trascinandoli.</span></label>
+  {{/isOrder}}
+  <label class="field">Suggerimento (facoltativo)<input class="text" data-edit="hint" data-i="{{i}}" value="{{q.hint}}"></label>
+</section>
+{{/questions}}
+<section class="card">
+  <div class="btns">
+    <button type="button" class="btn ghost" data-act="addQ" data-type="open">+ Domanda aperta</button>
+    <button type="button" class="btn ghost" data-act="addQ" data-type="choice">+ Scelta multipla</button>
+    <button type="button" class="btn ghost" data-act="addQ" data-type="order">+ Ordinamento</button>
+  </div>
+  {{> error}}
+  <div class="row">
+    <span class="lead small">{{summary}}</span>
+    <span class="btns"><a class="btn ghost" href="#questionari">Annulla</a><button type="button" class="btn primary" data-act="saveQuiz" {{#busy}}disabled{{/busy}}>Salva questionario</button></span>
+  </div>
+</section>
+{{/draft}}

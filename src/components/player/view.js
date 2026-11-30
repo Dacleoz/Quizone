@@ -1,9 +1,9 @@
 import Sortable from "sortablejs";
-import { mount } from "../../lib/render.js";
+import { mount, trackOpen } from "../../lib/render.js";
 import { GAME_MIN } from "../../lib/game.js";
 import { saveOrder } from "./actions.js";
 import { renderClock, tickClock } from "../shared/clock/clock.js";
-import { P, playPhase, playKey } from "./state.js";
+import { P, Q, rows, playPhase, playKey } from "./state.js";
 import message from "./message/message.js";
 import codeForm from "./code-form/code-form.js";
 import nameForm from "./name-form/name-form.js";
@@ -11,10 +11,13 @@ import lobby from "./lobby/lobby.js";
 import question from "./question/question.js";
 import review from "./review/review.js";
 import results from "./results/results.js";
-import board from "./board/board.js";
+import board from "../shared/board/board.js";
 
 const $view = document.getElementById("view");
 const $subtitle = document.getElementById("subtitle");
+const openKeys = new Set();
+trackOpen(openKeys); // keep the leaderboard dropdowns open across re-renders
+const ranking = () => board({ code: P.code, game: P.game, questions: Q(), rows: rows(), solutions: P.reveal?.solutions, uid: P.uid, openKeys });
 const screens = { nocode: codeForm, notfound: codeForm, name: nameForm, lobby, question, review, results };
 
 export function renderChrome() {
@@ -26,7 +29,7 @@ export function renderChrome() {
 export function renderView() {
   P.playKey = playKey();
   const phase = playPhase();
-  mount($view, P.view === "board" && P.status === "ready" ? board() : (screens[phase] || message)(phase));
+  mount($view, P.view === "board" && P.status === "ready" ? ranking() : (screens[phase] || message)(phase));
   const list = $view.querySelector("[data-sortable]");
   if (list) Sortable.create(list, { animation: 150, onEnd: () => saveOrder(list) });
   tickClock(P.game);

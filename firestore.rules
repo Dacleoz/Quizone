@@ -1,18 +1,19 @@
 rules_version = '2';
 
 // Quiz 2026
-// - Conduttori: account con un documento in hosts/{uid}; vedono e gestiscono tutte le partite.
+// - Conduttori: account non anonimi che si registrano da /host (email o Google);
+//   il client crea hosts/{uid} al primo accesso. Ogni conduttore ha i propri questionari
+//   (hosts/{uid}/quizzes/*) e vede e gestisce solo le partite con ownerId == uid.
 // - Giocatori: accesso anonimo; ognuno legge e scrive solo il proprio documento.
-// - Le soluzioni le leggono solo i conduttori; la classifica pubblica la scrivono solo i conduttori.
+// - Le soluzioni le legge solo il conduttore proprietario; la classifica pubblica la scrive solo lui.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isHost() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/hosts/$(request.auth.uid));
-    }
     function isSelf(uid) {
       return request.auth != null && request.auth.uid == uid;
+    }
+    function notAnonymous() {
+      return request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
     function playerFields() {
       return ['name', 'status', 'answers', 'answered', 'joinedAt', 'submittedAt', 'penalties'];
@@ -58,49 +59,57 @@ service cloud.firestore {
         && okAnswer(a, 'q30');
     }
 
-    // Conduttori: un documento per UID, gestito solo dalla console Firebase.
+    // Conduttori: un documento per UID, creato dal client al primo accesso (registrazione).
     match /hosts/{uid} {
       allow get: if isSelf(uid);
-    }
+      allow create: if isSelf(uid) && notAnonymous()
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.createdAt == request.time;
 
-    // Testo delle domande (senza soluzioni): pubblico.
-    match /quiz/questions {
-      allow read: if true;
-      allow write: if isHost();
-    }
-    // Soluzioni: solo conduttore.
-    match /quiz/solutions {
-      allow read, write: if isHost();
+      // Questionari del conduttore: domande e soluzioni, visibili solo a lui.
+      match /quizzes/{quizId} {
+        allow read, write: if isSelf(uid) && notAnonymous();
+      }
     }
 
     match /games/{code} {
       function game() {
         return get(/databases/$(database)/documents/games/$(code)).data;
       }
+      // ownerId è il UID di chi ha creato la partita (vedi create) e non cambia più.
+      function owns(data) {
+        return request.auth != null && data.ownerId == request.auth.uid;
+      }
+      function isOwner() {
+        return owns(game());
+      }
 
-      // Chi ha il codice può leggere lo stato della partita; solo il conduttore elenca e modifica.
+      // Chi ha il codice può leggere lo stato della partita; solo il conduttore proprietario elenca e modifica.
       allow get: if true;
-      allow list, write: if isHost();
+      allow list, delete: if owns(resource.data);
+      allow create: if owns(request.resource.data) && notAnonymous();
+      allow update: if owns(resource.data) && owns(request.resource.data);
 
       // Classifica e soluzioni rivelate a fine partita.
       match /public/{docId} {
         allow read: if true;
-        allow write: if isHost();
+        allow write: if isOwner();
       }
 
       // Soluzioni copiate nella partita alla creazione: solo conduttore.
       match /secret/{docId} {
-        allow read, write: if isHost();
+        allow read, write: if isOwner();
       }
 
       // Correzioni manuali del conduttore.
       match /grading/{uid} {
-        allow read, write: if isHost();
+        allow read, write: if isOwner();
       }
 
       match /players/{uid} {
-        allow get: if isHost() || isSelf(uid);
-        allow list, delete: if isHost();
+        allow get: if isSelf(uid) || isOwner();
+        allow list, delete: if isOwner();
 
         // Ingresso: solo prima dell'avvio o a partita in corso e non ancora scaduta,
         // con risposte vuote e orario di ingresso messo dal server.
