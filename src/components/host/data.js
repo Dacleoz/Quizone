@@ -1,5 +1,5 @@
 // Firestore subscriptions of the host page.
-import { doc, collection, query, orderBy, limit, onSnapshot } from "firebase/firestore";
+import { doc, collection, query, where, orderBy, limit, onSnapshot } from "firebase/firestore";
 import { db } from "../../lib/firebase.js";
 import { gameEnded, resultsOpen } from "../../lib/game.js";
 import { loadLocal, saveLocal } from "../../lib/utils.js";
@@ -7,26 +7,31 @@ import { H } from "./state.js";
 import { render, renderView } from "./view.js";
 import { resetPublished, scheduleBoard } from "./scoring.js";
 
-const CODE_KEY = "quiz2026-host-code";
+// Partita aperta per ultima, ricordata per account (un altro conduttore sullo stesso browser non la riapre).
+const codeKey = () => `quiz2026-host-code-${H.user?.uid}`;
+/** Questionari del conduttore collegato. */
+export const quizzesRef = () => collection(db, "hosts", H.user.uid, "quizzes");
 const docsMap = (s) => new Map(s.docs.map((d) => [d.id, d.data()]));
+const docsList = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
 let baseUnsubs = [], gameUnsubs = [], endedSeen = "";
 const endState = () => `${gameEnded(H.game)}|${resultsOpen(H.game, H.players.values())}`;
 
-export function onData() { render(); scheduleBoard(); }
+export function onData() { render(true); scheduleBoard(); }
 
 export function selectGame(code) {
   gameUnsubs.forEach((u) => u());
   Object.assign(H, { code, game: null, gameSolutions: null, players: new Map(), grading: new Map(), confirmDelete: false });
-  H.openKeys.forEach((k) => k !== "questions" && H.openKeys.delete(k));
+  H.openKeys.forEach((k) => k !== "board" && H.openKeys.delete(k));
   resetPublished();
-  saveLocal(CODE_KEY, code);
+  saveLocal(codeKey(), code);
   render();
   if (!code) return (gameUnsubs = []);
+  const drop = () => H.code === code && selectGame("");
   gameUnsubs = [
     onSnapshot(doc(db, "games", code), (s) => {
-      if (!s.exists()) return H.code === code && selectGame("");
+      if (!s.exists() || s.data().ownerId !== H.user?.uid) return drop();
       H.game = s.data(); endedSeen = endState(); onData();
-    }, () => {}),
+    }, drop),
     onSnapshot(collection(db, "games", code, "players"), (s) => { H.players = docsMap(s); onData(); }, () => {}),
     onSnapshot(collection(db, "games", code, "grading"), (s) => { H.grading = docsMap(s); onData(); }, () => {}),
     onSnapshot(doc(db, "games", code, "secret", "solutions"), (s) => { H.gameSolutions = s.data()?.list || null; onData(); }, () => {}),
@@ -42,18 +47,18 @@ export function checkEnded() {
 export function startHost() {
   baseUnsubs.forEach((u) => u());
   baseUnsubs = [
-    onSnapshot(doc(db, "quiz", "questions"), (s) => { H.questions = s.data()?.list || []; onData(); }, () => {}),
-    onSnapshot(doc(db, "quiz", "solutions"), (s) => { H.solutions = s.data()?.list || null; onData(); },
-      (e) => { H.error = `Non riesco a leggere le soluzioni (${e.code}).`; renderView(); }),
-    onSnapshot(query(collection(db, "games"), orderBy("createdAt", "desc"), limit(12)), (s) => {
-      H.games = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderView();
+    onSnapshot(query(quizzesRef(), orderBy("updatedAt", "desc")), (s) => {
+      H.quizzes = docsList(s); renderView(true);
+    }, (e) => { H.error = `Non riesco a leggere i questionari (${e.code}).`; renderView(); }),
+    onSnapshot(query(collection(db, "games"), where("ownerId", "==", H.user.uid), orderBy("createdAt", "desc"), limit(12)), (s) => {
+      H.games = docsList(s); renderView(true);
     }, () => {}),
   ];
-  selectGame(loadLocal(CODE_KEY));
+  selectGame(loadLocal(codeKey()));
 }
 
 export function stopHost() {
   [...baseUnsubs, ...gameUnsubs].forEach((u) => u());
   baseUnsubs = gameUnsubs = [];
-  Object.assign(H, { code: "", game: null, games: [], questions: null, solutions: null });
+  Object.assign(H, { code: "", game: null, games: [], quizzes: null, draft: null });
 }

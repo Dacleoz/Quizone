@@ -1,6 +1,6 @@
 import { doc, setDoc, updateDoc, serverTimestamp, increment } from "firebase/firestore";
 import { db } from "../../lib/firebase.js";
-import { ARROW, PENALTY_PTS, answeredCount } from "../../lib/game.js";
+import { ARROW, PENALTY_PTS, answeredCount, qKey } from "../../lib/game.js";
 import { norm, saveLocal } from "../../lib/utils.js";
 import { P, Q, rows, ended, running, nameKey } from "./state.js";
 import { render, renderView, setSaved } from "./view.js";
@@ -16,7 +16,7 @@ export function penalize() {
   if (!dlg.open) dlg.showModal();
 }
 
-function friendly(e, fallback) {
+export function friendly(e, fallback) {
   if (e?.code === "permission-denied") return "Operazione non consentita: la partita potrebbe essere già finita.";
   if (e?.code === "unavailable") return "Connessione assente. Riprova tra poco.";
   return fallback;
@@ -25,7 +25,7 @@ function friendly(e, fallback) {
 /* ---------- autosave: one write at a time, retried while the game runs ---------- */
 let saveTimer, saving = false, savePending = false;
 
-export function scheduleSave() {
+function scheduleSave() {
   clearTimeout(saveTimer);
   setSaved("Salvataggio…");
   saveTimer = setTimeout(flushSave, 1200);
@@ -67,12 +67,15 @@ async function join() {
   P.busy = false; render();
 }
 
-/** "order" question: the answer is the dragged list, joined by ARROW. */
-export function saveOrder(list) {
+/** Answer to the current question, saved shortly after; ignored once the game is over. */
+export function setAnswer(value) {
   if (!running()) return;
-  P.answers["q" + Q()[P.idx].n] = [...list.children].map((li) => li.textContent).join(ARROW);
+  P.answers[qKey(Q()[P.idx].n)] = value;
   scheduleSave();
 }
+
+/** "order" question: the answer is the dragged list, joined by ARROW. */
+export const saveOrder = (list) => setAnswer([...list.children].map((li) => li.textContent).join(ARROW));
 
 /* ---------- navigation ---------- */
 function goQ(i) { P.step = "q"; P.idx = i; P.error = ""; renderView(); scrollTop(); }
@@ -87,8 +90,7 @@ export const actions = {
   goto: ({ i }) => goQ(Number(i)),
   choose: ({ i }, el) => {
     if (!running()) return;
-    P.answers["q" + Q()[P.idx].n] = Number(i);
+    setAnswer(Number(i));
     el.parentElement.querySelectorAll(".opt").forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
-    scheduleSave();
   },
 };

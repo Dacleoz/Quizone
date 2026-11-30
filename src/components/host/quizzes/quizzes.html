@@ -1,0 +1,26 @@
+<section class="card">
+  <div class="row">
+    <h2>Questionari</h2>
+    <span class="btns">
+      <label class="btn ghost">Importa .json<input type="file" data-input="quiz" accept="application/json,.json" hidden></label>
+      <a class="btn primary" href="#questionari/nuovo">Nuovo questionario</a>
+    </span>
+  </div>
+  <p class="lead small">Domande e soluzioni le vede solo questo account. Ogni partita copia il questionario quando la crei: le modifiche successive non cambiano le partite già create.</p>
+  {{> error}}
+  {{#quizzes.length}}
+  <ul class="quizlist">
+    {{#quizzes}}
+    <li>
+      <span class="stack"><b>{{title}}</b><span class="lead small">{{count}} · {{pts}}</span></span>
+      <span class="btns">
+        <button type="button" class="btn primary small" data-act="newGame" data-id="{{id}}" {{#busy}}disabled{{/busy}}>Nuova partita</button>
+        <a class="btn ghost small" href="#questionari/{{id}}">Modifica</a>
+        <button type="button" class="btn ghost small" data-act="deleteQuiz" data-id="{{id}}" data-title="{{title}}" {{#busy}}disabled{{/busy}}>Elimina</button>
+      </span>
+    </li>
+    {{/quizzes}}
+  </ul>
+  {{/quizzes.length}}
+  {{#empty}}{{> emptyState}}{{/empty}}
+</section>

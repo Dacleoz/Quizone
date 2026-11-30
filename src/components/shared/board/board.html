@@ -13,7 +13,7 @@
     {{#finals}}
     <li class="{{#mine}}me{{/mine}}">
       <span class="rank {{rankCls}}">{{rank}}</span>
-      <span class="who"><span class="name">{{#first}}<button class="winner-btn" data-act="winner">{{name}}</button>{{/first}}{{^first}}{{name}}{{/first}}{{#mine}}<span class="tag">TU</span>{{/mine}}</span><span class="sub">{{right}}/{{count}} giuste · {{time}}</span></span>
+      <span class="who"><span class="name">{{#first}}<button class="winner-btn" data-act="winner" data-name="{{name}}">{{name}}</button>{{/first}}{{^first}}{{name}}{{/first}}{{#mine}}<span class="tag">TU</span>{{/mine}}</span><span class="sub">{{right}}/{{count}} giuste · {{time}}</span></span>
       <span class="score">{{pts}}<small>PUNTI</small></span>
     </li>
     {{/finals}}

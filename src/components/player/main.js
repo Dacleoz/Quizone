@@ -1,12 +1,14 @@
 import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase.js";
+import "../../lib/xmas.js";
 import { delegate } from "../../lib/render.js";
-import { loadLocal } from "../../lib/utils.js";
+import { cleanCode, loadLocal } from "../../lib/utils.js";
 import { tickClock } from "../shared/clock/clock.js";
-import { P, Q, finals, ended, running, playPhase, playKey, nameKey, answerOf } from "./state.js";
+import { winner } from "../shared/board/board.js";
+import { P, Q, ended, playPhase, playKey, nameKey, answerOf } from "./state.js";
 import { render, renderChrome, renderView } from "./view.js";
-import { actions, scheduleSave, submit, next, penalize } from "./actions.js";
+import { actions, setAnswer, submit, next, penalize, friendly } from "./actions.js";
 
 let unsubs = [], autoTried = false, endedSeen = false, away = false;
 
@@ -28,7 +30,7 @@ function watchGame() {
   Object.assign(P, { status: "loading", game: null, board: null, reveal: null, me: null, meLoaded: false, answersLoaded: false });
   P.name = loadLocal(nameKey()) || P.name;
   render();
-  const fail = (e) => { P.status = "error"; P.error = e?.code === "unavailable" ? "Connessione assente. Riprova tra poco." : ""; render(); };
+  const fail = (e) => { P.status = "error"; P.error = e?.code === "unavailable" ? friendly(e) : ""; render(); };
   const ref = (...path) => doc(db, "games", P.code, ...path);
   unsubs = [
     onSnapshot(ref(), (s) => {
@@ -44,9 +46,9 @@ function watchGame() {
 
 delegate({
   ...actions,
-  winner: () => import("./winner/winner.js").then((m) => m.default(finals()[0].name)),
+  winner,
   enterCode: (_, form) => {
-    const code = form.elements.code.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const code = cleanCode(form.elements.code.value);
     if (!code) return;
     const u = new URL(location.href); u.searchParams.set("g", code); history.replaceState(null, "", u);
     P.code = code; watchGame();
@@ -54,7 +56,7 @@ delegate({
 });
 document.addEventListener("input", ({ target: t }) => {
   if (t.dataset.input === "name") P.name = t.value;
-  if (t.dataset.input === "answer" && running()) { P.answers["q" + Q()[P.idx].n] = t.value; scheduleSave(); }
+  if (t.dataset.input === "answer") setAnswer(t.value);
 });
 // leaving the tab while answering (e.g. to search online) costs PENALTY_PTS on return
 document.addEventListener("visibilitychange", () => {

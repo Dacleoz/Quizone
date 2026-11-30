@@ -1,5 +1,6 @@
 <section class="card">
   <div class="row"><h2>Partita {{code}}</h2><span class="eyebrow">{{phase}}</span></div>
+  {{#game.quizTitle}}<p class="lead small">Questionario: <b>{{game.quizTitle}}</b></p>{{/game.quizTitle}}
   <div class="gamepanel">
     <div>
       <div class="eyebrow">{{connected}} · {{sent}}</div>
@@ -7,7 +8,7 @@
       {{#running}}<div class="lead small">Fine alle {{endsAt}}</div>{{/running}}
     </div>
     <div class="btns">
-      <a class="btn ghost" href="/components/instruction/instruction.html" target="_blank" rel="noopener">Istruzioni per i giocatori</a>
+      <a class="btn ghost" href="#istruzioni">Istruzioni per i giocatori</a>
       {{#running}}
         <button class="btn ghost" data-act="addFive" {{#busy}}disabled{{/busy}}>+5 minuti</button>
         <button class="btn danger" data-act="endNow" {{#busy}}disabled{{/busy}}>Termina ora</button>

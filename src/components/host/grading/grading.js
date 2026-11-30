@@ -8,7 +8,7 @@ const MODES = [["y", "Giusta"], ["n", "Sbagliata"], ["a", "Auto"]];
 
 export default (rows) => html(template, {
   busy: H.busy,
-  empty: { title: "Nessun concorrente", text: "Chi apre il link ed entra con il proprio nome compare qui." },
+  empty: !rows.length && { title: "Nessun concorrente", text: "Chi apre il link ed entra con il proprio nome compare qui." },
   players: rows.map((r) => ({
     uid: r.uid,
     name: r.name,

@@ -15,5 +15,8 @@ export const fmtTime = (ms) => {
   return isNaN(d) ? "" : d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 };
 
+/** Game code typed or read from the URL: uppercase letters and digits only. */
+export const cleanCode = (s) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
 export const loadLocal = (key) => { try { return localStorage.getItem(key) || ""; } catch { return ""; } };
 export const saveLocal = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch {} };
