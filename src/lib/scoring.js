@@ -1,7 +1,7 @@
 // Scoring shared by every screen that shows points. Pure functions: callers pass questions, solutions,
 // players and grading. Only the host page can read the solutions, so in practice it computes the rows
 // (shown live on its own screens) and publishes them to games/{code}/public/board for the players.
-import { ARROW, LETTERS, PENALTY_PTS, answeredCount } from "./game.js";
+import { ARROW, LETTERS, PENALTY_PTS, answeredCount, qKey } from "./game.js";
 import { msOf, norm, plural } from "./utils.js";
 
 const solFor = (solutions, n) => solutions?.find((s) => s.n === n);
@@ -24,9 +24,9 @@ export function solutionText(q, solutions) {
 
 export function scoreOf(questions, solutions, p, grading = {}) {
   const per = questions.map((q) => {
-    const a = p.answers?.["q" + q.n];
+    const a = p.answers?.[qKey(q.n)];
     const auto = autoCheck(q, a, solFor(solutions, q.n));
-    const ov = grading["q" + q.n];
+    const ov = grading[qKey(q.n)];
     return { q, a, auto, ov, ok: typeof ov === "boolean" ? ov : auto };
   });
   const right = per.filter((x) => x.ok);

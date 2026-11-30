@@ -1,19 +1,14 @@
 <section class="card">
   <span class="eyebrow">Area conduttore</span>
-  <h2>{{#signup}}Crea un account conduttore{{/signup}}{{^signup}}Entra come conduttore{{/signup}}</h2>
+  <h2>{{title}}</h2>
   <p class="lead">Accedi o registrati per creare i tuoi quiz e le tue partite. I giocatori non devono passare da qui: usano il link della partita.</p>
   {{#wrongAccount}}<div class="error">Non è stato possibile attivare l'account {{wrongAccount}} come conduttore. Esci e riprova.</div>{{/wrongAccount}}
-  <form data-act="{{#signup}}signup{{/signup}}{{^signup}}login{{/signup}}" class="stack" novalidate>
-    <label class="field">Email<input class="text" name="email" type="email" autocomplete="{{#signup}}email{{/signup}}{{^signup}}username{{/signup}}" required data-autofocus></label>
-    {{#signup}}
-    <label class="field">Password<input class="text" name="password" type="password" autocomplete="new-password" required></label>
-    <label class="field">Conferma password<input class="text" name="confirm" type="password" autocomplete="new-password" required></label>
-    {{/signup}}
-    {{^signup}}
-    <label class="field">Password<input class="text" name="password" type="password" autocomplete="current-password" required></label>
-    {{/signup}}
+  <form data-act="{{authMode}}" class="stack" novalidate>
+    <label class="field">Email<input class="text" name="email" type="email" autocomplete="{{emailAc}}" required data-autofocus></label>
+    <label class="field">Password<input class="text" name="password" type="password" autocomplete="{{passwordAc}}" required></label>
+    {{#signup}}<label class="field">Conferma password<input class="text" name="confirm" type="password" autocomplete="new-password" required></label>{{/signup}}
     {{> error}}
-    <div><button class="btn primary" type="submit" {{#busy}}disabled{{/busy}}>{{#busy}}Attendi…{{/busy}}{{^busy}}{{#signup}}Registrati{{/signup}}{{^signup}}Entra{{/signup}}{{/busy}}</button></div>
+    <div><button class="btn primary" type="submit" {{#busy}}disabled{{/busy}}>{{#busy}}Attendi…{{/busy}}{{^busy}}{{submit}}{{/busy}}</button></div>
   </form>
   <div class="divider">oppure</div>
   <div>
@@ -22,8 +17,5 @@
       Continua con Google
     </button>
   </div>
-  <p class="lead small">
-    {{#signup}}Hai già un account? <button type="button" class="link" data-act="authMode" data-mode="login">Accedi</button>{{/signup}}
-    {{^signup}}Non hai un account? <button type="button" class="link" data-act="authMode" data-mode="signup">Registrati</button>{{/signup}}
-  </p>
+  <p class="lead small">{{switchText}} <button type="button" class="link" data-act="authMode" data-mode="{{switchMode}}">{{switchLabel}}</button></p>
 </section>

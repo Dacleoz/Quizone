@@ -1,9 +1,10 @@
-import { answerText, gameEnded, gameRunning } from "../../lib/game.js";
+import { answerText, gameEnded, gameRunning, qKey } from "../../lib/game.js";
+import { cleanCode } from "../../lib/utils.js";
 
 const params = new URLSearchParams(location.search);
 
 export const P = {
-  code: (params.get("g") || "").toUpperCase().replace(/[^A-Z0-9]/g, ""),
+  code: cleanCode(params.get("g")),
   uid: null,
   status: "loading", // loading | nocode | notfound | ready | error
   view: params.get("v") === "ranking" ? "board" : "play",
@@ -16,9 +17,8 @@ export const Q = () => P.game?.questions || [];
 export const ended = () => gameEnded(P.game);
 export const running = () => gameRunning(P.game);
 export const rows = () => P.board?.rows || [];
-export const finals = () => rows().filter((r) => r.state === "final");
 export const nameKey = () => "quiz2026-name-" + P.code;
-export const answerOf = (q, answers = P.answers) => answerText(q, answers["q" + q.n]);
+export const answerOf = (q, answers = P.answers) => answerText(q, answers[qKey(q.n)]);
 
 export function playPhase() {
   if (["nocode", "notfound", "error"].includes(P.status)) return P.status;

@@ -39,7 +39,7 @@ export default () => {
   return html(template, {
     ...H,
     loading: !H.quizzes,
-    notFound: { title: "Questionario non trovato", text: "Forse è stato eliminato. Torna all'elenco dei questionari." },
+    notFound: !!H.quizzes && { title: "Questionario non trovato", text: "Forse è stato eliminato. Torna all'elenco dei questionari." },
     heading: id === "nuovo" ? "Nuovo questionario" : "Modifica questionario",
     summary: plural(list.length, "domanda", "domande"),
     questions: list.map((q, i) => ({

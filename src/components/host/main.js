@@ -1,9 +1,10 @@
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase.js";
+import "../../lib/xmas.js";
 import { delegate, trackOpen } from "../../lib/render.js";
 import { tickClock } from "../shared/clock/clock.js";
-import { H, isHost } from "./state.js";
+import { H } from "./state.js";
 import { editField } from "./quiz-editor/quiz-editor.js";
 import { render, renderView } from "./view.js";
 import { startHost, stopHost, checkEnded } from "./data.js";
@@ -39,6 +40,6 @@ onAuthStateChanged(auth, async (user) => {
   const host = user && !user.isAnonymous && (await ensureHost(user).then(() => true, () => false));
   if (user !== auth.currentUser) return; // l'account è cambiato durante la lettura
   Object.assign(H, { user, isHost: !!host, authReady: true });
-  isHost() ? startHost() : stopHost();
+  host ? startHost() : stopHost();
   render();
 });

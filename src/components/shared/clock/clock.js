@@ -1,6 +1,6 @@
 import template from "./clock.html?raw";
 import { html } from "../../../lib/render.js";
-import { gameEnded, timerText } from "../../../lib/game.js";
+import { gameEnded, phaseOf, timerText } from "../../../lib/game.js";
 import { msOf } from "../../../lib/utils.js";
 import { rowStats } from "../../../lib/scoring.js";
 
@@ -9,12 +9,10 @@ let labelFor = () => "";
 
 /** Sticky clock bar, shown while a game runs or after it ended. `label(ended)` gives its caption; `rows`, if given, adds the connected/sent counts. */
 export function renderClock(game, label, rows) {
-  $clock.hidden = !["running", "ended"].includes(game?.status);
+  $clock.hidden = phaseOf(game) === "waiting";
   if ($clock.hidden) return;
   labelFor = label;
-  $clock.innerHTML = html(template, {
-    meta: rows && rowStats(rows),
-  });
+  $clock.innerHTML = html(template, { meta: rows && rowStats(rows) });
   tickClock(game);
 }
 

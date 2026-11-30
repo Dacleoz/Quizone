@@ -1,12 +1,11 @@
 import { html, mount } from "../../lib/render.js";
 import { renderClock, tickClock } from "../shared/clock/clock.js";
-import { H, Q, isHost, route } from "./state.js";
+import { H, Q, route, userEmail } from "./state.js";
 import { computeRows, solutionText } from "./scoring.js";
 import accountTpl from "./account/account.html?raw";
 import navTpl from "./nav/nav.html?raw";
-import loginTpl from "./login/login.html?raw";
-import solutionsTpl from "../shared/solutions.html?raw";
 import deleteTpl from "./delete-game/delete-game.html?raw";
+import login from "./login/login.js";
 import games from "./games/games.js";
 import share, { drawQr } from "./share/share.js";
 import gamePanel from "./game-panel/game-panel.js";
@@ -22,17 +21,19 @@ const $nav = document.getElementById("nav");
 const $song = document.getElementById("song");
 
 function dashboard() {
+  if (!H.game) return games();
   const rows = computeRows();
-  return games() + (H.game ? [
+  return [
+    games(),
     share(),
     gamePanel(rows),
     grading(rows),
-    html(solutionsTpl, {
+    html("{{> solutions}}", {
       solutions: Q().map((q) => ({ n: q.n, text: solutionText(q) })),
       solutionsOpen: H.openKeys.has("solutions"),
     }),
     html(deleteTpl, H),
-  ].join("") : "");
+  ].join("");
 }
 
 const SCREENS = { "": dashboard, questionari: quizzes, editor: quizEditor, classifica: ranking, istruzioni: instructions };
@@ -44,10 +45,7 @@ const NAV = [["", "Partite"], ["questionari", "Questionari"], ["classifica", "Cl
  */
 export function renderView(live = false) {
   if (!H.authReady) return;
-  if (!isHost()) {
-    const wrongAccount = H.user && !H.user.isAnonymous && H.user.email;
-    return mount($view, html(loginTpl, { ...H, wrongAccount, signup: H.authMode === "signup" }));
-  }
+  if (!H.isHost) return mount($view, login());
   const { screen } = route();
   if (live && (H.draft || screen === "istruzioni")) return;
   mount($view, (SCREENS[screen] || dashboard)());
@@ -59,10 +57,10 @@ export function renderView(live = false) {
 export function render(live = false) {
   if (!live) {
     const { section } = route();
-    $account.innerHTML = html(accountTpl, { email: H.user && !H.user.isAnonymous && H.user.email });
-    $nav.innerHTML = isHost() ? html(navTpl, { items: NAV.map(([s, label]) => ({ s, label, current: s === section })) }) : "";
-    if (isHost() && section === "istruzioni") $song.play().catch(() => {}); else $song.pause();
+    $account.innerHTML = html(accountTpl, { email: userEmail() });
+    $nav.innerHTML = H.isHost ? html(navTpl, { items: NAV.map(([s, label]) => ({ s, label, current: s === section })) }) : "";
+    if (H.isHost && section === "istruzioni") $song.play().catch(() => {}); else $song.pause();
   }
-  renderClock(isHost() && H.game, () => `Partita ${H.code}`, computeRows());
+  renderClock(H.isHost && H.game, () => `Partita ${H.code}`, computeRows());
   renderView(live);
 }

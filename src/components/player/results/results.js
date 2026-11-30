@@ -2,11 +2,11 @@ import template from "./results.html?raw";
 import { html } from "../../../lib/render.js";
 import { PENALTY_PTS, totalPoints } from "../../../lib/game.js";
 import { plural } from "../../../lib/utils.js";
-import { P, Q, rows, finals, answerOf } from "../state.js";
+import { P, Q, rows, answerOf } from "../state.js";
 
 export default () => {
   const row = rows().find((r) => r.uid === P.uid && r.state === "final");
-  const still = rows().length - finals().length;
+  const still = rows().filter((r) => r.state !== "final").length;
   const solutions = P.reveal?.solutions || [];
   return html(template, {
     me: P.me,

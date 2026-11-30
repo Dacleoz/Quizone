@@ -1,13 +1,13 @@
 import template from "./question.html?raw";
 import { html } from "../../../lib/render.js";
-import { ARROW, LETTERS } from "../../../lib/game.js";
+import { ARROW, LETTERS, qKey } from "../../../lib/game.js";
 import { plural } from "../../../lib/utils.js";
 import { P, Q } from "../state.js";
 import progress from "../progress/progress.js";
 
 export default () => {
   const q = Q()[P.idx];
-  const a = P.answers["q" + q.n];
+  const a = P.answers[qKey(q.n)];
   return html(template, {
     q,
     progress: progress(P.idx),

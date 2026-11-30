@@ -1,7 +1,7 @@
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 import { doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase.js";
-import { GAME_MIN } from "../../lib/game.js";
+import { GAME_MIN, qKey } from "../../lib/game.js";
 import { msOf } from "../../lib/utils.js";
 import { H, route } from "./state.js";
 import { render, renderView } from "./view.js";
@@ -97,7 +97,7 @@ export const actions = {
   endNow: () => run(() => updateDoc(gameRef(), { status: "ended", endsAt: Timestamp.now() })),
   grade: ({ uid, n, mode }) => {
     const cur = { ...H.grading.get(uid) };
-    if (mode === "a") delete cur["q" + n]; else cur["q" + n] = mode === "y";
+    if (mode === "a") delete cur[qKey(n)]; else cur[qKey(n)] = mode === "y";
     const ref = doc(db, "games", H.code, "grading", uid);
     return run(() => (Object.keys(cur).length ? setDoc(ref, cur) : deleteDoc(ref)));
   },
@@ -132,7 +132,8 @@ export const actions = {
   }),
   winner,
   copy: ({ link }, btn) => navigator.clipboard.writeText(link).then(() => {
+    const label = btn.textContent;
     btn.textContent = "Link copiato";
-    setTimeout(() => { btn.textContent = "Copia link giocatori"; }, 1800);
+    setTimeout(() => { btn.textContent = label; }, 1800);
   }, () => getSelection().selectAllChildren(document.querySelector(".linkbox"))),
 };
