@@ -1,4 +1,4 @@
-import { onAuthStateChanged } from "firebase/auth";
+import { onIdTokenChanged } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase.js";
 import "../../lib/xmas.js";
@@ -36,11 +36,15 @@ async function ensureHost(user) {
   if (!(await getDoc(ref)).exists()) await setDoc(ref, { email: user.email || "", createdAt: serverTimestamp() });
 }
 
-onAuthStateChanged(auth, async (user) => {
+let seen = null;
+onIdTokenChanged(auth, async (user) => {
   // Email non ancora confermata: rilegge l'account (dopo il clic sul link basta ricaricare) e aggiorna il token per le regole.
   if (user && !user.isAnonymous && !user.emailVerified) {
     await user.reload().then(() => user.emailVerified && user.getIdToken(true)).catch(() => {});
   }
+  const key = user ? `${user.uid}|${user.emailVerified}` : "";
+  if (key === seen) return;
+  seen = key;
   const host = user && !user.isAnonymous && user.emailVerified && (await ensureHost(user).then(() => true, () => false));
   if (user !== auth.currentUser) return; // l'account è cambiato durante la lettura
   Object.assign(H, { user, isHost: !!host, authReady: true });
