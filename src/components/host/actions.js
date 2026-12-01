@@ -1,4 +1,4 @@
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendEmailVerification, signOut } from "firebase/auth";
 import { doc, collection, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase.js";
 import { GAME_MIN, qKey } from "../../lib/game.js";
@@ -75,8 +75,9 @@ export const actions = {
   signup: (_, form) => run(() => {
     const { email, password, confirm } = form.elements;
     if (password.value !== confirm.value) throw new UserError("Le due password non coincidono.");
-    return authRun(() => createUserWithEmailAndPassword(auth, email.value.trim(), password.value), "Registrazione non riuscita");
+    return authRun(async () => sendEmailVerification((await createUserWithEmailAndPassword(auth, email.value.trim(), password.value)).user), "Registrazione non riuscita");
   }),
+  resend: () => run(() => sendEmailVerification(auth.currentUser), "Email inviata."),
   // signInWithPopup parte subito dentro il click (run chiama fn in modo sincrono), così il popup non viene bloccato.
   google: () => run(() => authRun(() => signInWithPopup(auth, google), "Accesso con Google non riuscito")),
   authMode: ({ mode }) => { Object.assign(H, { authMode: mode, error: "", info: "" }); renderView(); },

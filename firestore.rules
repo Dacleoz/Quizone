@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Quiz 2026
-// - Conduttori: account non anonimi che si registrano da /host (email o Google);
+// - Conduttori: account con email verificata che si registrano da /host (email o Google);
 //   il client crea hosts/{uid} al primo accesso. Ogni conduttore ha i propri questionari
 //   (hosts/{uid}/quizzes/*) e vede e gestisce solo le partite con ownerId == uid.
 // - Giocatori: accesso anonimo; ognuno legge e scrive solo il proprio documento.
@@ -12,8 +12,8 @@ service cloud.firestore {
     function isSelf(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
-    function notAnonymous() {
-      return request.auth.token.firebase.sign_in_provider != 'anonymous';
+    function verified() {
+      return request.auth.token.email_verified == true;
     }
     function playerFields() {
       return ['name', 'status', 'answers', 'answered', 'joinedAt', 'submittedAt', 'penalties'];
@@ -62,14 +62,14 @@ service cloud.firestore {
     // Conduttori: un documento per UID, creato dal client al primo accesso (registrazione).
     match /hosts/{uid} {
       allow get: if isSelf(uid);
-      allow create: if isSelf(uid) && notAnonymous()
+      allow create: if isSelf(uid) && verified()
         && request.resource.data.keys().hasOnly(['email', 'createdAt'])
         && request.resource.data.email is string
         && request.resource.data.createdAt == request.time;
 
       // Questionari del conduttore: domande e soluzioni, visibili solo a lui.
       match /quizzes/{quizId} {
-        allow read, write: if isSelf(uid) && notAnonymous();
+        allow read, write: if isSelf(uid) && verified();
       }
     }
 
@@ -88,7 +88,7 @@ service cloud.firestore {
       // Chi ha il codice può leggere lo stato della partita; solo il conduttore proprietario elenca e modifica.
       allow get: if true;
       allow list, delete: if owns(resource.data);
-      allow create: if owns(request.resource.data) && notAnonymous();
+      allow create: if owns(request.resource.data) && verified();
       allow update: if owns(resource.data) && owns(request.resource.data);
 
       // Classifica e soluzioni rivelate a fine partita.

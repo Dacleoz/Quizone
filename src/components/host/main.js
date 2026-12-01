@@ -37,7 +37,11 @@ async function ensureHost(user) {
 }
 
 onAuthStateChanged(auth, async (user) => {
-  const host = user && !user.isAnonymous && (await ensureHost(user).then(() => true, () => false));
+  // Email non ancora confermata: rilegge l'account (dopo il clic sul link basta ricaricare) e aggiorna il token per le regole.
+  if (user && !user.isAnonymous && !user.emailVerified) {
+    await user.reload().then(() => user.emailVerified && user.getIdToken(true)).catch(() => {});
+  }
+  const host = user && !user.isAnonymous && user.emailVerified && (await ensureHost(user).then(() => true, () => false));
   if (user !== auth.currentUser) return; // l'account è cambiato durante la lettura
   Object.assign(H, { user, isHost: !!host, authReady: true });
   host ? startHost() : stopHost();

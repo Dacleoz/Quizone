@@ -3,6 +3,7 @@
   <h2>{{title}}</h2>
   <p class="lead">Accedi o registrati per creare i tuoi quiz e le tue partite. I giocatori non devono passare da qui: usano il link della partita.</p>
   {{#wrongAccount}}<div class="error">Non è stato possibile attivare l'account {{wrongAccount}} come conduttore. Esci e riprova.</div>{{/wrongAccount}}
+  {{#unverified}}<div class="note">Ti abbiamo inviato una mail a <b>{{unverified}}</b>: apri il link di conferma e poi ricarica questa pagina. <button type="button" class="link" data-act="resend">Invia di nuovo</button></div>{{/unverified}}
   <form data-act="{{authMode}}" class="stack" novalidate>
     <label class="field">Email<input class="text" name="email" type="email" autocomplete="{{emailAc}}" required data-autofocus></label>
     <label class="field">Password<input class="text" name="password" type="password" autocomplete="{{passwordAc}}" required></label>
