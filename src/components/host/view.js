@@ -14,11 +14,11 @@ import quizzes from "./quizzes/quizzes.js";
 import quizEditor from "./quiz-editor/quiz-editor.js";
 import ranking from "./ranking.js";
 import instructions from "./instructions/instructions.js";
+import { showPlayer } from "./player/player.js";
 
 const $view = document.getElementById("view");
 const $account = document.getElementById("account");
 const $nav = document.getElementById("nav");
-const $song = document.getElementById("song");
 
 function dashboard() {
   if (!H.game) return games();
@@ -41,7 +41,7 @@ const NAV = [["", "Partite"], ["questionari", "Questionari"], ["classifica", "Cl
 
 /**
  * `live` = called for new Firestore data. The editor (open draft) and Istruzioni do not show live data,
- * so they are not re-mounted then: typing is never interrupted and the music keeps playing.
+ * so they are not re-mounted then: typing is never interrupted.
  */
 export function renderView(live = false) {
   if (!H.authReady) return;
@@ -53,13 +53,12 @@ export function renderView(live = false) {
   tickClock(H.game);
 }
 
-/** Whole page. Header, nav and music change only on navigation or sign-in, so live updates skip them. */
 export function render(live = false) {
   if (!live) {
     const { section } = route();
     $account.innerHTML = html(accountTpl, { email: userEmail() });
     $nav.innerHTML = H.isHost ? html(navTpl, { items: NAV.map(([s, label]) => ({ s, label, current: s === section })) }) : "";
-    if (H.isHost && section === "istruzioni") $song.play().catch(() => {}); else $song.pause();
+    showPlayer(H.isHost);
   }
   renderClock(H.isHost && H.game, () => `Partita ${H.code}`, computeRows());
   renderView(live);

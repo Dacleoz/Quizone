@@ -13,4 +13,7 @@ const MODES = {
   },
 };
 
-export default () => html(template, { ...H, ...MODES[H.authMode], wrongAccount: userEmail() });
+export default () => {
+  const email = userEmail(), verified = !!H.user?.emailVerified;
+  return html(template, { ...H, ...MODES[H.authMode], wrongAccount: verified && email, unverified: !verified && email });
+};

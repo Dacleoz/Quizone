@@ -18,6 +18,11 @@
       <div class="brand">
         <h1>Quiz<span>one</span></h1>
         <p>Pannello del conduttore</p>
+        <div id="player" class="player" hidden>
+          <audio src="/instruction-song.mp3" loop></audio>
+          <button class="btn ghost small">▶ Play</button>
+          <input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+        </div>
       </div>
       <div id="account" class="btns"></div>
     </header>
@@ -27,6 +32,5 @@
       <section class="card"><p class="lead">Caricamento…</p></section>
     </main>
   </div>
-  <audio id="song" src="/instruction-song.mp3" loop></audio>
 </body>
 </html>
