@@ -2,7 +2,7 @@ export const H = {
   user: null, isHost: false, authReady: false, authMode: "login", busy: false, error: "", info: "",
   quizzes: null, draft: null, gameSolutions: null, games: [],
   code: "", game: null, players: new Map(), grading: new Map(),
-  confirmDelete: false, openKeys: new Set(["board"]),
+  confirmDelete: false, openKeys: new Set(),
 };
 
 export const Q = () => H.game?.questions || [];

@@ -24,6 +24,7 @@ document.addEventListener("input", ({ target: t }) => {
 // così il calcolo dei punteggi non si interrompe mai.
 addEventListener("hashchange", () => {
   Object.assign(H, { draft: null, error: "", info: "" });
+  H.openKeys.delete("board"); // la classifica si apre sempre chiusa
   render();
   scrollTo({ top: 0 });
 });
