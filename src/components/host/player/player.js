@@ -12,7 +12,6 @@ $toggle.onclick = () => ($song.paused ? $song.play().catch(() => {}) : stop());
 $song.onplay = $song.onpause = () => ($toggle.textContent = $song.paused ? "▶ Play" : "■ Stop");
 $player.querySelector("input").oninput = (e) => ($song.volume = e.target.value);
 
-/** Shown only to the host; hiding it (sign-out) stops the music. */
 export function showPlayer(on) {
   $player.hidden = !on;
   if (!on) stop();

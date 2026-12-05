@@ -13,4 +13,10 @@ export function route() {
   const [section = "", id] = location.hash.slice(1).split("/");
   return { section, id, screen: section === "questionari" && id ? "editor" : section };
 }
+/** Change screen after an action without a hashchange event, which would clear the result message. */
+export function goTo(hash) {
+  H.draft = null;
+  history.replaceState(null, "", hash || location.pathname);
+}
+
 export const playerLink = () => `${location.origin}/?g=${H.code}`;

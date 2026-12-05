@@ -1,6 +1,6 @@
 import template from "./lobby.html?raw";
 import { html } from "../../../lib/render.js";
-import { GAME_MIN } from "../../../lib/game.js";
+import { GAME_MIN } from "../../../lib/variables.js";
 import { plural } from "../../../lib/utils.js";
 import { P, rows } from "../state.js";
 

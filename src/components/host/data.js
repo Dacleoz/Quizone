@@ -1,5 +1,6 @@
 // Firestore subscriptions of the host page.
-import { doc, collection, query, where, orderBy, limit, onSnapshot } from "firebase/firestore";
+import { collection, query, where, orderBy, limit, onSnapshot } from "firebase/firestore";
+import { getGame, getGames, getGrading, getPlayers, getSolutions } from "../../lib/game-query.js";
 import { db } from "../../lib/firebase.js";
 import { gameEnded, resultsOpen } from "../../lib/game.js";
 import { loadLocal, saveLocal } from "../../lib/utils.js";
@@ -28,13 +29,13 @@ export function selectGame(code) {
   if (!code) return (gameUnsubs = []);
   const drop = () => H.code === code && selectGame("");
   gameUnsubs = [
-    onSnapshot(doc(db, "games", code), (s) => {
+    onSnapshot(getGame(code), (s) => {
       if (!s.exists() || s.data().ownerId !== H.user?.uid) return drop();
       H.game = s.data(); endedSeen = endState(); onData();
     }, drop),
-    onSnapshot(collection(db, "games", code, "players"), (s) => { H.players = docsMap(s); onData(); }, () => {}),
-    onSnapshot(collection(db, "games", code, "grading"), (s) => { H.grading = docsMap(s); onData(); }, () => {}),
-    onSnapshot(doc(db, "games", code, "secret", "solutions"), (s) => { H.gameSolutions = s.data()?.list || null; onData(); }, () => {}),
+    onSnapshot(getPlayers(code), (s) => { H.players = docsMap(s); onData(); }, () => {}),
+    onSnapshot(getGrading(code), (s) => { H.grading = docsMap(s); onData(); }, () => {}),
+    onSnapshot(getSolutions(code), (s) => { H.gameSolutions = s.data()?.list || null; onData(); }, () => {}),
   ];
 }
 
@@ -50,7 +51,7 @@ export function startHost() {
     onSnapshot(query(quizzesRef(), orderBy("updatedAt", "desc")), (s) => {
       H.quizzes = docsList(s); renderView(true);
     }, (e) => { H.error = `Non riesco a leggere i questionari (${e.code}).`; renderView(); }),
-    onSnapshot(query(collection(db, "games"), where("ownerId", "==", H.user.uid), orderBy("createdAt", "desc"), limit(12)), (s) => {
+    onSnapshot(query(getGames(), where("ownerId", "==", H.user.uid), orderBy("createdAt", "desc"), limit(12)), (s) => {
       H.games = docsList(s); renderView(true);
     }, () => {}),
   ];

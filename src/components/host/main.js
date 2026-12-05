@@ -8,7 +8,8 @@ import { H } from "./state.js";
 import { editField } from "./quiz-editor/quiz-editor.js";
 import { render, renderView } from "./view.js";
 import { startHost, stopHost, checkEnded } from "./data.js";
-import { actions, importFile } from "./actions.js";
+import { actions } from "./actions.js";
+import { importFile } from "./quiz-editor/actions.js";
 
 delegate(actions);
 trackOpen(H.openKeys);

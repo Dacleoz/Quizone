@@ -1,31 +1,30 @@
 import { fmtClock, msOf } from "./utils.js";
+import { GAME_MIN, LETTERS } from "./variables.js";
+import { ENDED, RUNNING, WAITING } from "./game-phase.js";
 
-export const GAME_MIN = 30;
-/** Points removed each time a player leaves the browser tab while answering. */
-export const PENALTY_PTS = 5;
-export const LETTERS = ["A", "B", "C", "D", "E", "F"];
-export const MIN_OPTIONS = 2;
-export const MAX_OPTIONS = LETTERS.length;
 /** "order" answers and solutions are stored as the items joined by this separator. */
 export const ARROW = " → ";
 
 /** Field of question `n` in a player's answers and in a grading document. */
 export const qKey = (n) => "q" + n;
 
-export const answerText = (q, a) => q.type === "choice"
-  ? (typeof a === "number" && q.options?.[a] != null ? `${LETTERS[a]}) ${q.options[a]}` : "")
-  : String(a ?? "").trim();
+export const choiceText = (options, index) => `${LETTERS[index]}) ${options[index]}`;
+
+export function answerText(question, answer) {
+  if (question.type !== "choice") return String(answer ?? "").trim();
+  if (typeof answer !== "number" || question.options?.[answer] == null) return "";
+  return choiceText(question.options, answer);
+}
 
 export const answeredCount = (questions, answers) => questions.filter((q) => answerText(q, answers?.[qKey(q.n)])).length;
 export const totalPoints = (questions) => questions.reduce((s, q) => s + (q.pts || 0), 0);
 
-/** Effective game state, using the local clock against the stored end time. */
-export const gameEnded = (game, now = Date.now()) => !!game && (game.status === "ended" || (game.status === "running" && now >= msOf(game.endsAt)));
-export const gameRunning = (game, now = Date.now()) => game?.status === "running" && !gameEnded(game, now);
-/** "running" | "ended" | "waiting" */
-export const phaseOf = (game) => gameRunning(game) ? "running" : gameEnded(game) ? "ended" : "waiting";
+export const gameEnded = (game, now = Date.now()) => !!game && (game.status === ENDED || (game.status === RUNNING && now >= msOf(game.endsAt)));
+export const gameRunning = (game, now = Date.now()) => game?.status === RUNNING && !gameEnded(game, now);
 
-const PHASE_LABELS = { running: "Partita in corso", ended: "Partita conclusa", waiting: "In attesa di avvio" };
+export const phaseOf = (game) => gameRunning(game) ? RUNNING : gameEnded(game) ? ENDED : WAITING;
+
+const PHASE_LABELS = { [RUNNING]: "Partita in corso", [ENDED]: "Partita conclusa", [WAITING]: "In attesa di avvio" };
 export const phaseLabel = (game) => PHASE_LABELS[phaseOf(game)];
 
 /**
@@ -38,6 +37,6 @@ export const resultsOpen = (game, players = [], now = Date.now()) => gameEnded(g
   && (now >= msOf(game.endsAt) + REVEAL_DELAY_MS || [...players].every((p) => p?.status === "submitted"));
 
 export function timerText(game, now = Date.now()) {
-  if (!game || game.status === "waiting") return fmtClock(GAME_MIN * 60000);
+  if (!game || game.status === WAITING) return fmtClock(GAME_MIN * 60000);
   return gameEnded(game, now) ? "00:00" : fmtClock(msOf(game.endsAt) - now);
 }

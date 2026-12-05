@@ -1,6 +1,6 @@
 // Host side of the scoring: binds src/lib/scoring.js to the host state and publishes the public board.
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../../lib/firebase.js";
+import { setDoc, serverTimestamp } from "firebase/firestore";
+import { getBoard, getReveal } from "../../lib/game-query.js";
 import { gameEnded, resultsOpen } from "../../lib/game.js";
 import * as S from "../../lib/scoring.js";
 import { H, Q } from "./state.js";
@@ -28,7 +28,7 @@ async function writeBoard() {
   if (key !== lastBoard) {
     if (writing) { pending = true; return; }
     writing = true;
-    try { await setDoc(doc(db, "games", H.code, "public", "board"), { rows, updatedAt: serverTimestamp() }); lastBoard = key; }
+    try { await setDoc(getBoard(H.code), { rows, updatedAt: serverTimestamp() }); lastBoard = key; }
     catch (e) { H.error = "Classifica non aggiornata: " + (e.code || e.message); }
     writing = false;
     if (pending) { pending = false; scheduleBoard(); }
@@ -37,5 +37,5 @@ async function writeBoard() {
   if (!solutions.length) return;
   const revealKey = H.code + JSON.stringify(solutions);
   if (revealKey === lastReveal) return;
-  try { await setDoc(doc(db, "games", H.code, "public", "reveal"), { solutions }); lastReveal = revealKey; } catch {}
+  try { await setDoc(getReveal(H.code), { solutions }); lastReveal = revealKey; } catch {}
 }
