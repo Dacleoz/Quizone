@@ -1,6 +1,7 @@
 import template from "./results.html?raw";
 import { html } from "../../../lib/render.js";
-import { PENALTY_PTS, totalPoints } from "../../../lib/game.js";
+import { totalPoints } from "../../../lib/game.js";
+import { PENALTY_PTS } from "../../../lib/variables.js";
 import { plural } from "../../../lib/utils.js";
 import { P, Q, rows, answerOf } from "../state.js";
 

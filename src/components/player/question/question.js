@@ -1,6 +1,7 @@
 import template from "./question.html?raw";
 import { html } from "../../../lib/render.js";
-import { ARROW, LETTERS, qKey } from "../../../lib/game.js";
+import { ARROW, qKey } from "../../../lib/game.js";
+import { LETTERS } from "../../../lib/variables.js";
 import { plural } from "../../../lib/utils.js";
 import { P, Q } from "../state.js";
 import progress from "../progress/progress.js";

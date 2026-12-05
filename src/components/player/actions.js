@@ -1,13 +1,13 @@
-import { doc, setDoc, updateDoc, serverTimestamp, increment } from "firebase/firestore";
-import { db } from "../../lib/firebase.js";
-import { ARROW, PENALTY_PTS, answeredCount, qKey } from "../../lib/game.js";
+import { setDoc, updateDoc, serverTimestamp, increment } from "firebase/firestore";
+import { getPlayer } from "../../lib/game-query.js";
+import { ARROW, answeredCount, qKey } from "../../lib/game.js";
+import { PENALTY_PTS } from "../../lib/variables.js";
 import { norm, saveLocal } from "../../lib/utils.js";
 import { P, Q, rows, ended, running, nameKey } from "./state.js";
 import { render, renderView, setSaved } from "./view.js";
 
-const meRef = () => doc(db, "games", P.code, "players", P.uid);
+const meRef = () => getPlayer(P.code, P.uid);
 const answersPatch = () => ({ answers: { ...P.answers }, answered: answeredCount(Q(), P.answers) });
-const scrollTop = () => window.scrollTo({ top: 0 });
 
 export function penalize() {
   updateDoc(meRef(), { penalties: increment(1) }).catch(() => {});
@@ -78,16 +78,29 @@ export function setAnswer(value) {
 export const saveOrder = (list) => setAnswer([...list.children].map((li) => li.textContent).join(ARROW));
 
 /* ---------- navigation ---------- */
-function goQ(i) { P.step = "q"; P.idx = i; P.error = ""; renderView(); scrollTop(); }
-function goReview() { P.step = "review"; P.error = ""; flushSave(); renderView(); scrollTop(); }
-export const next = () => (P.idx === Q().length - 1 ? goReview() : goQ(P.idx + 1));
+function showStep() {
+  renderView();
+  window.scrollTo({ top: 0 });
+}
+
+function goToQuestion(index) {
+  Object.assign(P, { step: "q", idx: index, error: "" });
+  showStep();
+}
+
+export function next() {
+  if (P.idx !== Q().length - 1) return goToQuestion(P.idx + 1);
+  Object.assign(P, { step: "review", error: "" });
+  flushSave();
+  showStep();
+}
 
 export const actions = {
   join,
   next,
   submit: () => submit(false),
-  prev: () => goQ(Math.max(0, P.idx - 1)),
-  goto: ({ i }) => goQ(Number(i)),
+  prev: () => goToQuestion(Math.max(0, P.idx - 1)),
+  goto: ({ i }) => goToQuestion(Number(i)),
   choose: ({ i }, el) => {
     if (!running()) return;
     setAnswer(Number(i));

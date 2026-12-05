@@ -10,7 +10,7 @@ export const P = {
   view: params.get("v") === "ranking" ? "board" : "play",
   game: null, board: null, reveal: null,
   me: null, meLoaded: false, name: "", answers: {}, answersLoaded: false,
-  step: "q", idx: 0, busy: false, error: "", playKey: "",
+  step: "q", idx: 0, busy: false, error: "",
 };
 
 export const Q = () => P.game?.questions || [];
@@ -28,4 +28,3 @@ export function playPhase() {
   if (!running()) return "lobby";
   return P.step === "review" ? "review" : "question";
 }
-export const playKey = () => { const ph = playPhase(); return ph + "|" + (ph === "question" ? P.idx : ""); };

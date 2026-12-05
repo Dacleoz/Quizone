@@ -1,6 +1,6 @@
 import template from "./quiz-editor.html?raw";
 import { html } from "../../../lib/render.js";
-import { LETTERS, MAX_OPTIONS, MIN_OPTIONS } from "../../../lib/game.js";
+import { LETTERS, MAX_OPTIONS, MIN_OPTIONS } from "../../../lib/variables.js";
 import { plural } from "../../../lib/utils.js";
 import { H, route } from "../state.js";
 

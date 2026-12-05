@@ -1,13 +1,14 @@
 import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
-import { doc, onSnapshot } from "firebase/firestore";
-import { auth, db } from "../../lib/firebase.js";
+import { onSnapshot } from "firebase/firestore";
+import { getBoard, getGame, getPlayer, getReveal } from "../../lib/game-query.js";
+import { auth } from "../../lib/firebase.js";
 import "../../lib/xmas.js";
 import { delegate } from "../../lib/render.js";
 import { cleanCode, loadLocal } from "../../lib/utils.js";
 import { tickClock } from "../shared/clock/clock.js";
 import { winner } from "../shared/board/board.js";
-import { P, Q, ended, playPhase, playKey, nameKey, answerOf } from "./state.js";
-import { render, renderChrome, renderView } from "./view.js";
+import { P, Q, ended, playPhase, nameKey, answerOf } from "./state.js";
+import { render } from "./view.js";
 import { actions, setAnswer, submit, next, penalize, friendly } from "./actions.js";
 
 let unsubs = [], autoTried = false, endedSeen = false, away = false;
@@ -15,14 +16,16 @@ let unsubs = [], autoTried = false, endedSeen = false, away = false;
 /* data changed: refresh without disturbing someone who is typing */
 function onData() {
   if (P.me && !P.answersLoaded) {
-    P.answers = { ...P.me.answers }; P.answersLoaded = true;
+    P.answers = { ...P.me.answers };
+    P.answersLoaded = true;
     const first = Q().findIndex((q) => !answerOf(q));
     P.idx = first < 0 ? Math.max(0, Q().length - 1) : first;
   }
-  if (!P.me && P.answersLoaded) { P.answers = {}; P.answersLoaded = false; P.idx = 0; P.step = "q"; autoTried = false; }
-  renderChrome();
-  const typing = ["name", "question", "review", "nocode", "notfound"].includes(playPhase());
-  if (P.view !== "play" || !typing || playKey() !== P.playKey) renderView();
+  if (!P.me && P.answersLoaded) {
+    Object.assign(P, { answers: {}, answersLoaded: false, idx: 0, step: "q" });
+    autoTried = false;
+  }
+  render(true);
 }
 
 function watchGame() {
@@ -31,16 +34,15 @@ function watchGame() {
   P.name = loadLocal(nameKey()) || P.name;
   render();
   const fail = (e) => { P.status = "error"; P.error = e?.code === "unavailable" ? friendly(e) : ""; render(); };
-  const ref = (...path) => doc(db, "games", P.code, ...path);
   unsubs = [
-    onSnapshot(ref(), (s) => {
+    onSnapshot(getGame(P.code), (s) => {
       if (!s.exists()) { P.status = "notfound"; return render(); }
       P.game = s.data(); P.status = "ready"; endedSeen = ended();
       onData();
     }, fail),
-    onSnapshot(ref("public", "board"), (s) => { P.board = s.data() || null; onData(); }, () => {}),
-    onSnapshot(ref("public", "reveal"), (s) => { P.reveal = s.data() || null; onData(); }, () => {}),
-    onSnapshot(ref("players", P.uid), (s) => { P.me = s.data() || null; P.meLoaded = true; onData(); }, fail),
+    onSnapshot(getBoard(P.code), (s) => { P.board = s.data() || null; onData(); }, () => {}),
+    onSnapshot(getReveal(P.code), (s) => { P.reveal = s.data() || null; onData(); }, () => {}),
+    onSnapshot(getPlayer(P.code, P.uid), (s) => { P.me = s.data() || null; P.meLoaded = true; onData(); }, fail),
   ];
 }
 
